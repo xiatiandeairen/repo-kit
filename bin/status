@@ -1,42 +1,70 @@
 #!/usr/bin/env bash
-# List my open PRs and issues in other people's repos, and who each one waits on.
+# List my open PRs and issues in other people's repos, who each one waits on, and what
+# else upstream touches the same thing: items that cross-reference mine, and other PRs
+# (open, or merged after mine was opened) that change the same files as my PR.
 # Read-only. Exit 1 when gh cannot answer, so a partial table is never printed.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 
 me="$(gh api user -q .login)" || { echo "status: gh 无法取得当前账号（未登录或令牌无效）" >&2; exit 1; }
 
+xref='timelineItems(itemTypes: [CROSS_REFERENCED_EVENT], last: 30) { nodes { ... on CrossReferencedEvent {
+  source { __typename
+    ... on Issue { number title url state author { login } repository { nameWithOwner } }
+    ... on PullRequest { number title url state author { login } repository { nameWithOwner } } } } } }'
+
 query='query($q: String!) {
   search(query: $q, type: ISSUE, first: 100) {
     nodes {
       __typename
       ... on PullRequest {
-        number title url updatedAt isDraft reviewDecision
+        number title url createdAt updatedAt isDraft reviewDecision
         repository { nameWithOwner owner { login } }
         comments(last: 30) { nodes { createdAt author { __typename login } } }
         reviews(last: 30) { nodes { submittedAt state author { __typename login } } }
         commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+        files(first: 100) { nodes { path } }
+        '"$xref"'
       }
       ... on Issue {
-        number title url updatedAt
+        number title url createdAt updatedAt
         repository { nameWithOwner owner { login } }
         comments(last: 30) { nodes { createdAt author { __typename login } } }
+        '"$xref"'
       }
     }
   }
 }'
 
-fetch() { gh api graphql -f query="$query" -f q="$1" --jq '.data.search.nodes'; }
-prs="$(fetch "is:open is:pr author:$me -user:$me")" || { echo "status: 查询 PR 失败" >&2; exit 1; }
-issues="$(fetch "is:open is:issue author:$me -user:$me")" || { echo "status: 查询 issue 失败" >&2; exit 1; }
+# Other PRs in a repo, with their files, for the same-file check.
+peer_query='query($q: String!) {
+  search(query: $q, type: ISSUE, first: 100) {
+    nodes { ... on PullRequest { number title url state createdAt mergedAt author { login } files(first: 100) { nodes { path } } } }
+  }
+}'
 
-rows="$(jq -n --arg me "$me" --argjson a "$prs" --argjson b "$issues" '{me: $me, items: ($a + $b)}' | jq -f "$here/lib/status.jq")"
+fetch() { gh api graphql -f query="$1" -f q="$2" --jq '.data.search.nodes'; }
+prs="$(fetch "$query" "is:open is:pr author:$me -user:$me")" || { echo "status: 查询 PR 失败" >&2; exit 1; }
+issues="$(fetch "$query" "is:open is:issue author:$me -user:$me")" || { echo "status: 查询 issue 失败" >&2; exit 1; }
+
+# For each upstream repo where I have an open PR: open PRs, and PRs merged since my oldest open PR there.
+peers="{}"
+while IFS=$'\t' read -r repo since; do
+  [[ -n "$repo" ]] || continue
+  open="$(fetch "$peer_query" "repo:$repo is:pr is:open")" || { echo "status: 查询 $repo 的其他 PR 失败" >&2; exit 1; }
+  merged="$(fetch "$peer_query" "repo:$repo is:pr is:merged merged:>=${since:0:10}")" || { echo "status: 查询 $repo 的已合并 PR 失败" >&2; exit 1; }
+  peers="$(jq --arg r "$repo" --argjson a "$open" --argjson b "$merged" '. + {($r): ($a + $b)}' <<<"$peers")"
+done < <(jq -r --arg me "$me" 'map(select(.repository.owner.login != $me)) | group_by(.repository.nameWithOwner)[]
+  | "\(.[0].repository.nameWithOwner)\t\(map(.createdAt) | min)"' <<<"$prs")
+
+rows="$(jq -n --arg me "$me" --argjson a "$prs" --argjson b "$issues" --argjson p "$peers" \
+  '{me: $me, items: ($a + $b), peers: $p}' | jq -f "$here/lib/status.jq")"
 
 if [[ "${1:-}" == "--json" ]]; then echo "$rows"; exit 0; fi
 
 count="$(jq length <<<"$rows")"
 echo "账号 $me 在别人仓库里未结的 PR 和 issue：$count 条（等你的排在前面）"
 echo
-echo "| 在等谁 | 类型 | 仓库 | 标题 | CI | 依据 | 更新 |"
-echo "| --- | --- | --- | --- | --- | --- | --- |"
-jq -r '.[] | "| \(.waiting.on) | \(.kind)\(if .draft then "（草稿）" else "" end) | \(.repo) | [\(.title | gsub("\\|"; "\\\\|"))](\(.url)) | \(.ci // "—") | \(.waiting.why) | \(.updated) |"' <<<"$rows"
+echo "| 在等谁 | 类型 | 仓库 | 标题 | CI | 依据 | 相关 | 更新 |"
+echo "| --- | --- | --- | --- | --- | --- | --- | --- |"
+jq -r '.[] | "| \(.waiting.on) | \(.kind)\(if .draft then "（草稿）" else "" end) | \(.repo) | [\(.title | gsub("\\|"; "\\\\|"))](\(.url)) | \(.ci // "—") | \(.waiting.why) | \(if (.related | length) == 0 then "—" else (.related | map("[\(.ref)](\(.url)) \(.why)") | join("；")) end) | \(.updated) |"' <<<"$rows"

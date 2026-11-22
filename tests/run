@@ -14,6 +14,9 @@ check "A5.1 changes requested unanswered, then a bot -> waits on you" "$(on 5)" 
 check "A5.2 maintainer's comment is the last human one -> waits on you" "$(on 2)" "你"
 check "A5.2 my comment is the last human one, then a bot -> waits on them" "$(on 3)" "对方"
 check "A5.3 PRs in my own repos are left out" "$(jq '[.[] | select(.number == 4)] | length' <<<"$s")" "0"
+rel() { jq -r --argjson n "$1" '.[] | select(.number == $n) | .related | map(.ref) | join(",")' <<<"$s"; }
+check "A10.1 others' cross-references listed, mine and empty events left out; merged-before and hub-only PRs left out; most shared files first" "$(rel 6)" "#100,else/repo#101,#201,#200"
+check "A10.2 items without timeline or files have no related" "$(rel 1)" ""
 
 a="$(jq -c -f "$here/lib/audit.jq" "$here/tests/fixtures/audit.json")"
 miss() { jq -r --arg r "$1" '.[] | select(.repo == $r) | .missing | join(",")' <<<"$a"; }
@@ -22,8 +25,8 @@ check "A7.2 markdown image counts as a demo" "$(miss md-image)" ""
 check "A7.2 <img> tag counts as a demo" "$(miss html-img)" ""
 check "A7.2 video link counts as a demo" "$(miss video)" ""
 
-# A8: every rule in style.md (a bullet outside 出处 and 适用顺序) names its source.
+# Every rule in style.md (a bullet outside 出处 and 适用顺序) names its source.
 unsourced="$(awk '/^## 出处/{f=0} /^## /{f=($0!~/适用顺序/)} f && /^- / && !/\[[A-Z]+\]/' "$here/style.md")"
-check "A8 every style.md rule cites a source" "$unsourced" ""
+check "S1 every style.md rule cites a source" "$unsourced" ""
 
 exit $fail

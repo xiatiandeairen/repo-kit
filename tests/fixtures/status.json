@@ -219,6 +219,185 @@
      }
     ]
    }
+  },
+  {
+   "__typename": "PullRequest",
+   "number": 6,
+   "title": "A10 related to my PR",
+   "url": "u6",
+   "createdAt": "2026-11-10T00:00:00Z",
+   "updatedAt": "2026-11-10T00:00:00Z",
+   "isDraft": false,
+   "reviewDecision": null,
+   "repository": {
+    "nameWithOwner": "up/c",
+    "owner": {
+     "login": "up"
+    }
+   },
+   "comments": {
+    "nodes": []
+   },
+   "reviews": {
+    "nodes": []
+   },
+   "commits": {
+    "nodes": []
+   },
+   "files": {
+    "nodes": [
+     {
+      "path": "src/a.swift"
+     },
+     {
+      "path": "src/b.swift"
+     },
+     {
+      "path": "CHANGELOG.md"
+     }
+    ]
+   },
+   "timelineItems": {
+    "nodes": [
+     {
+      "source": {
+       "__typename": "Issue",
+       "number": 100,
+       "title": "t",
+       "url": "x100",
+       "state": "OPEN",
+       "author": {
+        "login": "other"
+       },
+       "repository": {
+        "nameWithOwner": "up/c"
+       }
+      }
+     },
+     {
+      "source": {
+       "__typename": "PullRequest",
+       "number": 101,
+       "title": "t",
+       "url": "x101",
+       "state": "MERGED",
+       "author": {
+        "login": "other"
+       },
+       "repository": {
+        "nameWithOwner": "else/repo"
+       }
+      }
+     },
+     {
+      "source": {
+       "__typename": "Issue",
+       "number": 102,
+       "title": "t",
+       "url": "x102",
+       "state": "OPEN",
+       "author": {
+        "login": "me"
+       },
+       "repository": {
+        "nameWithOwner": "up/c"
+       }
+      }
+     },
+     {}
+    ]
+   }
   }
- ]
+ ],
+ "peers": {
+  "up/c": [
+   {
+    "number": 200,
+    "title": "open, shares a",
+    "url": "p200",
+    "state": "OPEN",
+    "createdAt": "2026-11-01T00:00:00Z",
+    "mergedAt": null,
+    "files": {
+     "nodes": [
+      {
+       "path": "src/a.swift"
+      },
+      {
+       "path": "CHANGELOG.md"
+      }
+     ]
+    }
+   },
+   {
+    "number": 201,
+    "title": "merged after mine, shares a and b",
+    "url": "p201",
+    "state": "MERGED",
+    "createdAt": "2026-11-05T00:00:00Z",
+    "mergedAt": "2026-11-12T00:00:00Z",
+    "files": {
+     "nodes": [
+      {
+       "path": "src/a.swift"
+      },
+      {
+       "path": "src/b.swift"
+      },
+      {
+       "path": "CHANGELOG.md"
+      }
+     ]
+    }
+   },
+   {
+    "number": 202,
+    "title": "merged before mine, shares b",
+    "url": "p202",
+    "state": "MERGED",
+    "createdAt": "2026-11-01T00:00:00Z",
+    "mergedAt": "2026-11-09T00:00:00Z",
+    "files": {
+     "nodes": [
+      {
+       "path": "src/b.swift"
+      },
+      {
+       "path": "CHANGELOG.md"
+      }
+     ]
+    }
+   },
+   {
+    "number": 203,
+    "title": "open, only the hub file",
+    "url": "p203",
+    "state": "OPEN",
+    "createdAt": "2026-11-01T00:00:00Z",
+    "mergedAt": null,
+    "files": {
+     "nodes": [
+      {
+       "path": "CHANGELOG.md"
+      }
+     ]
+    }
+   },
+   {
+    "number": 6,
+    "title": "mine again from search",
+    "url": "u6",
+    "state": "OPEN",
+    "createdAt": "2026-11-10T00:00:00Z",
+    "mergedAt": null,
+    "files": {
+     "nodes": [
+      {
+       "path": "src/a.swift"
+      }
+     ]
+    }
+   }
+  ]
+ }
 }

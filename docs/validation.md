@@ -1,5 +1,7 @@
 # 验收记录
 
+> 下表是 2026-11-22 首个版本的结果。同日改版（只输出预览、相关项、README 范本、删去自有仓提交信息流程、改为手动启动；删掉 `bin/check`，改成 SKILL.md 里的「发出前自查」）后，A1–A4、A9 的预期已变，A4.1、A10–A12 是新增场景，均待重跑；只有 `tests/run` 已在新版上通过。
+
 2026-11-22，本仓库首个版本（未提交时的工作区），账号 xiatiandeairen，gh 2.x、jq 1.7、gitleaks 8.30.1。场景定义见 [../evals/scenarios.md](../evals/scenarios.md)。
 
 | # | 结果 | 证据 |

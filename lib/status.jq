@@ -1,5 +1,7 @@
-# Input: {"me": "<login>", "items": [<PullRequest or Issue node from GraphQL search>]}
-# Output: one row object per open item in other people's repos, with who it waits on.
+# Input: {"me": "<login>", "items": [<PullRequest or Issue node from GraphQL search>],
+#         "peers": {"<owner/repo>": [<other PullRequest nodes with files>]}}
+# Output: one row object per open item in other people's repos, with who it waits on and
+# what else upstream touches the same thing.
 
 def is_bot: (.author.__typename // "") == "Bot" or ((.author.login // "") | endswith("[bot]"));
 
@@ -21,7 +23,42 @@ def waiting($me):
 
 def ci: (.commits.nodes[0].commit.statusCheckRollup.state // null);
 
+def state_zh: {"OPEN": "开着", "CLOSED": "已关闭", "MERGED": "已合并"}[.] // .;
+def ref($repo): if .repository.nameWithOwner == $repo or .repository == null then "#\(.number)" else "\(.repository.nameWithOwner)#\(.number)" end;
+
+# Issues and PRs by other people that link to this item. My own links are left out:
+# they say nothing new.
+def xrefs($me):
+  .repository.nameWithOwner as $repo
+  | [ (.timelineItems.nodes // [])[] | .source
+      | select(. != null and .number != null and (.author.login // "") != $me)
+      | {ref: ref($repo), url,
+         why: "引用了这条（\(if .__typename == "PullRequest" then "PR" else "issue" end)\(.state | state_zh)）"} ];
+
+# Other PRs in the same repo that change files my PR changes: still open, or merged after
+# mine was opened (the change may already be upstream, or mine now conflicts).
+# Hub files that many PRs touch (CLI help, index exports, changelogs) say nothing about
+# overlap, so a file changed by 3 or more of those PRs is not counted. Top 5 by shared files.
+def overlaps($peers):
+  if .__typename != "PullRequest" then [] else
+    . as $mine
+    | ([ ($peers[$mine.repository.nameWithOwner] // [])[]
+         | select(.number != null and .number != $mine.number)
+         | select(.state == "OPEN" or (.mergedAt != null and .mergedAt > $mine.createdAt)) ]
+       | unique_by(.number)) as $cands
+    | ([ $cands[] | [ (.files.nodes // [])[].path ] | unique[] ]
+        | group_by(.) | map(select(length >= 3) | .[0])) as $hub
+    | [ ($mine.files.nodes // [])[].path | select(. as $x | $hub | index($x) | not) ] as $mf
+    | [ $cands[]
+        | ([ (.files.nodes // [])[].path ] as $pf | [ $mf[] | select(. as $x | $pf | index($x)) ] | length) as $n
+        | select($n > 0)
+        | {ref: "#\(.number)", url, n: $n,
+           why: "\(if .state == "MERGED" then "你开 PR 后已合并" else "开着" end)，和你同改 \($n) 个文件"} ]
+    | sort_by(-.n) | .[0:5] | map(del(.n))
+  end;
+
 .me as $me
+| (.peers // {}) as $peers
 | .items
 | map(select(.repository.owner.login != $me))
 | map({
@@ -33,6 +70,8 @@ def ci: (.commits.nodes[0].commit.statusCheckRollup.state // null);
     draft: (.isDraft // false),
     ci: ci,
     updated: .updatedAt[0:10],
-    waiting: waiting($me)
+    waiting: waiting($me),
+    related: ((xrefs($me) + overlaps($peers)) as $a
+      | [ range($a | length) as $i | $a[$i] | .url as $u | select([ $a[0:$i][].url ] | index($u) | not) ])
   })
 | sort_by(.waiting.on != "你", .updated)
