@@ -6,10 +6,10 @@ repo-kit 写 issue、PR 描述、评审回复、提交信息、README、Release 
 
 1. 上游仓有模板、贡献指南或 AGENTS.md：按上游写，字段、顺序、标题格式都照它；本规范只补上游没要求的部分。
 2. 上游什么都没有：先看它最近 10 个已合并 PR 的标题和描述格式，跟随多数；再按本规范。
-3. 自己的仓：按本规范。
+3. 自己的仓：先沿用这个仓已有的写法（Release 分组、tag 名、Release 标题，如 agent-quay 的 Breaking 一组、tag `v0.6.0`、标题 `aq 0.6.0`），没有的再按本规范。[U]
 4. 上游要求说明 AI 参与（如 Kubernetes PR 模板的 "AI usage disclosure" 一栏）：写在 PR 描述里照实说明；提交信息不写 AI 署名。
 
-对外文字用英文，除非上游以其他语言为主。
+对外文字用英文，除非上游以其他语言为主；README 例外，见「README」一节。
 
 ## bug issue
 
@@ -44,7 +44,7 @@ repo-kit 写 issue、PR 描述、评审回复、提交信息、README、Release 
 
 ## README
 
-范本是 agent-quay 的 README。按项目规模取舍章节：首屏、演示、Why、Quick start、Usage、License 必有，其余章节有实际内容才写，不凑数。[U]
+范本是 agent-quay 的 README（本地 `~/Workspace/self/agent-quay/README.md`）。按项目规模取舍章节：首屏、演示、Why、Quick start、Usage、License 必有，其余章节有实际内容才写，不凑数。[U]
 
 - 首屏居中：logo、项目名、加粗的一句话定位（它是什么、给谁用）、一两行价值说明、一排徽章（版本、许可、平台、语言版本、安装方式）、中英切换链接、到关键章节的快速导航。[Q]
 - 首屏下紧跟演示（GIF 或视频），用小字注明演示是真实调用、剪掉了哪些等待。[Q]
@@ -63,7 +63,7 @@ repo-kit 写 issue、PR 描述、评审回复、提交信息、README、Release 
 
 ## Release 说明与 CHANGELOG
 
-- 写给人看，不是提交记录的转储；只写用户感受得到的变化，内部重构不写。[KC]
+- 写给人看，不是提交记录的转储；只写用户感受得到的变化：文档、测试、内部重构不写，改了用户会碰到的东西（插件、hook、命令输出、退出码）的 refactor 要写。[KC]
 - 按 Added、Changed、Deprecated、Removed、Fixed、Security 分组；最新版本在前，每个版本写日期。[KC]
 - CHANGELOG 顶部保留 Unreleased 一节，平时把变化记在这里。[KC]
 - 有 CHANGELOG 时，Release 说明的正文和 CHANGELOG 里这一版的那节写一样的内容，不两处各写一套。[KC]
@@ -79,11 +79,10 @@ repo-kit 写 issue、PR 描述、评审回复、提交信息、README、Release 
 - [G] Google Engineering Practices, Writing good CL descriptions — https://google.github.io/eng-practices/review/developer/cl-descriptions.html
 - [K] Kubernetes PR 模板 — https://github.com/kubernetes/kubernetes/blob/master/.github/PULL_REQUEST_TEMPLATE.md
 - [B] Chris Beams, How to Write a Git Commit Message — https://cbea.ms/git-commit/
-- [C] Conventional Commits 1.0.0 — https://www.conventionalcommits.org/en/v1.0.0/
 - [S] standard-readme — https://github.com/RichardLitt/standard-readme
 - [KC] Keep a Changelog 1.1.0 — https://keepachangelog.com/en/1.1.0/
 - [H] GitHub Docs, Setting up your project for healthy contributions — https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions
 - [Q] agent-quay README（README 范本） — https://github.com/xiatiandeairen/agent-quay/blob/main/README.md
 - [GH] Google Engineering Practices, How to handle reviewer comments — https://google.github.io/eng-practices/review/developer/handling-comments.html
 - [A] repo-kit 对齐卡（M1 演示；上游规矩优先） — https://claude.ai/artifact/KDC2uEjJkz87Vm2Hm4qePe
-- [U] 用户规则：~/dotfiles/agent/rules/authority.md（提交红线）、outcomes.md（语言）；2026-11-22 用户确认的 README 章节取舍与评审回复写法
+- [U] 用户规则：~/dotfiles/agent/rules/authority.md（提交红线）、outcomes.md（语言）；2026-11-22 用户确认的 README 章节取舍、评审回复写法和自有仓沿用已有写法

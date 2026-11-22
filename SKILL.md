@@ -1,12 +1,12 @@
 ---
 name: repo-kit
-description: GitHub 上代码之外的文字和流程：给别人的开源项目提 issue、PR 或回复评审，查我在上游还有哪些 PR 和 issue 没结、有哪些相关的进展、别人在我仓里提了什么，体检和补齐自己公开仓的门面（README、About、topics、模板），给自己的仓写 Release 说明，盘点名下的仓和 fork 并给出保留、归档、删除的建议。只由用户输入 /repo-kit 启动。
+description: GitHub 上代码之外的事，交出的都是拿来就能用的结果：给别人的开源项目提 issue、PR 或回复评审，得到按上游模板和规矩写好的预览，不带凭证和本机信息，引用的提交和行号维护者点开就对得上；一张表看清我在上游没结的 PR 和 issue 在等谁、哪些可能已被别人解决、重复或冲突，以及别人在我仓里提了什么；公开仓缺什么列成表，README 中英两份、模板、简介和 topics 补齐；给自己的仓写只含用户感受得到的变化的 Release 说明，交给仓库自己的发版命令；名下全部仓和 fork 给出保留、归档、设为私有或删除的建议，fork 上没合的工作不会被标成可删。发 issue、开 PR、发评论、发版、改设置、删仓都只给预览或命令，我说"发"才执行。只由 /repo-kit 启动。
 disable-model-invocation: true
 ---
 
 # repo-kit
 
-替用户处理 GitHub 上代码之外的部分：写要发出去的文字、查上游状态、补自己仓的门面。写代码修 bug 不在这里；提交、推送、发 issue、开 PR、发评论、改仓库设置都是对外动作，只给预览和命令，用户当次说"发"才执行那一条。
+替用户处理 GitHub 上代码之外的部分，交出三种东西：能原样发出去的预览、能直接拍板的表格、等用户确认的命令。写代码修 bug 不在这里；提交、推送、发 issue、开 PR、发评论、改仓库设置都是对外动作，只给预览和命令，用户当次说"发"才执行那一条。
 
 本 skill 目录下的文件：[style.md](style.md)（写法规范，写任何文字前读）、`bin/status`、`bin/audit`、`bin/inventory`。
 
@@ -21,7 +21,7 @@ disable-model-invocation: true
 ## 给上游提 issue、PR 或回复评审
 
 1. 确定上游仓（`owner/repo`）和这次要说的事：PR 读本地分支相对上游的提交和 diff，issue 读用户描述和复现材料，回复评审读该条的完整讨论（含行内评审意见）。完成判据：能用一句话说出改了什么、坏了什么，或对方问了哪几件事。
-2. 读上游规矩，只给自己用，不列给用户：用 `gh api repos/<owner>/<repo>/contents/<dir> -q '.[].name'` 列出根目录、`.github/`、`.github/ISSUE_TEMPLATE/`、`docs/`，按文件名不区分大小写找 contributing、agents.md、issue 和 pull_request 模板（如 uniffi-rs 的是 `docs/contributing.md`），读这些文件；`gh pr list -R <owner>/<repo> --state merged -L 10 --json title,body,commits` 看已合并 PR 的标题、描述、提交格式和有没有 `Signed-off-by`；找对 AI 参与的要求。上游没有指南就跟随已合并 PR 的多数写法。
+2. 读上游规矩，只给自己用，不列给用户：用 `gh api repos/<owner>/<repo>/contents/<dir> -q '.[].name'` 列出根目录、`.github/`、`.github/ISSUE_TEMPLATE/`、`docs/`，按文件名不区分大小写找 contributing、agents.md、issue 和 pull_request 模板（如 uniffi-rs 的是 `docs/contributing.md`），读这些文件；`gh pr list -R <owner>/<repo> --state merged -L 10 --json title,body,commits` 看已合并 PR 的标题、描述、提交格式和有没有 `Signed-off-by`；找对 AI 参与的要求。上游没有指南就跟随已合并 PR 的多数写法。完成判据：说得出模板有哪些字段、标题和提交格式、要不要 `Signed-off-by`、要不要声明 AI 参与，每一项出自哪个文件或哪几个已合并 PR。
 3. 写正文：按 style.md 的「适用顺序」写，存到 `~/.cache/repo-kit/drafts/<owner>-<repo>-<issue|pr|comment>-<YYYYmmdd-HHMMSS>.md`。PR 逐个核对提交标题是否符合上游格式，不符的改掉或在预览后说明。完成判据：上游模板的每个字段都有内容或写明不适用。
 4. 按「发出前自查」过一遍。完成判据：三条效果都成立，或者不成立的已经写进预览后的说明。
 5. 交付预览，只含要发出去的东西：
@@ -41,8 +41,8 @@ disable-model-invocation: true
 
 ## 给自己的仓发版
 
-1. 确定仓和版本：读远端默认分支上一个版本 tag 以来的提交，以及每个提交的 diff。版本号按 semver 推：有不兼容变化升主版本（0.x 时升次版本），有新功能升次版本，只有修复升修订号；用户给了版本号就用用户的。tag 名、Release 标题沿用这个仓以前的写法（如 agent-quay 的 tag `v0.6.0`、标题 `aq 0.6.0`）。完成判据：说得出上一版、下一版和理由。
-2. 写 Release 说明：按 style.md 的「Release 说明与 CHANGELOG」写，只写用户感受得到的变化；分组沿用这个仓以前 Release 的分组（如 agent-quay 有 Breaking 一组）。只改文档、测试、内部重构的提交不写；改了用户会碰到的东西（插件、hook、命令输出、退出码）的 refactor 要写。仓里有 CHANGELOG 时，把 Unreleased 一节移成这一版并写上日期，改在本地检出里，不提交。存到 `~/.cache/repo-kit/drafts/<repo>-release-<版本>.md`。完成判据：每条都能指到一个提交，没有用户感受不到的条目。
+1. 确定仓和版本：读远端默认分支上一个版本 tag 以来的提交，以及每个提交的 diff。版本号按 semver 推：有不兼容变化升主版本（0.x 时升次版本），有新功能升次版本，只有修复升修订号；用户给了版本号就用用户的。tag 名、Release 标题按 style.md「适用顺序」第 3 条沿用这个仓以前的写法。完成判据：说得出上一版、下一版和理由。
+2. 写 Release 说明：按 style.md 的「Release 说明与 CHANGELOG」写。仓里有 CHANGELOG 时，把 Unreleased 一节移成这一版并写上日期，改在本地检出里，不提交。存到 `~/.cache/repo-kit/drafts/<repo>-release-<版本>.md`。完成判据：每条都能指到一个提交，没有用户感受不到的条目。
 3. 找仓库自己的发版方式：看 `justfile`、`Makefile`、`scripts/` 里有没有 release 命令，以及 `.github/workflows` 里有没有由 tag 触发的发布。有的话，发版交给它，说明通过它的参数传入（如 agent-quay 的 `just release --notes <草稿>`），先跑它的预览模式；没有的话用 `gh release create <tag> --title "…" --notes-file <草稿>`。完成判据：知道用哪条命令发，以及它会不会顺带改版本号、打 tag、推送、更新 tap。
 4. 按「发出前自查」过一遍，另外：要发的提交都已在远端默认分支上；这个 tag 在远端还不存在；仓里写版本号的文件（如 Cargo.toml）和下一版一致，或由第 3 步的发版命令负责改。
 5. 交付预览：一行写仓、版本号（和推算理由）、发版命令；Release 说明原样贴出；仓库自己的发版命令有预览模式时，贴它的预览输出里说明之外的步骤（会改哪些版本号、推哪些分支和 tag、更新什么）。仓里没有 CHANGELOG 时，只在预览后问一句要不要建，不自作主张建。用户说"发"才执行那条命令，执行后给出 Release 链接。
@@ -67,7 +67,7 @@ disable-model-invocation: true
 
 1. 运行 `bin/audit`：列出公开、原创、未归档仓的社区健康度和缺项。退出码 1 的处理同上。
 2. 问用户补哪些仓的哪些项。完成判据：拿到明确的清单。
-3. 写 README：按 style.md 的「README」一节，以 agent-quay 的 README 为范本（`~/Workspace/self/agent-quay/README.md`）。先读仓库代码、现有 README、`--help` 输出和测试，弄清它解决什么问题、怎么装、怎么用、怎么工作；按项目规模选章节；用法和输出样例在本机真实运行后贴；演示交给 demo-reel skill 录制。英文和中文两份同时写，结构一一对应。
+3. 写 README：按 style.md 的「README」一节。先读仓库代码、现有 README、`--help` 输出和测试，弄清它解决什么问题、怎么装、怎么用、怎么工作；按项目规模选章节；用法和输出样例在本机真实运行后贴；演示交给 demo-reel skill 录制。
 4. 其他文件类缺项（CONTRIBUTING、issue 和 PR 模板、行为准则、LICENSE）：按 style.md 写。所有文件写在用户本地的检出里（通常在 `~/Workspace/self/<仓名>`；没有检出就告诉用户），写完按「发出前自查」过一遍，不提交。
 5. 设置类缺项（简介、topics、主页）：列出 `gh repo edit <owner>/<repo> --description "…" --add-topic … --homepage …` 命令，逐条等用户确认后执行。自定义社交预览图只能在仓库网页的 Settings 里上传，告诉用户位置。
 6. 交付：每个仓改了哪些文件（未提交）、哪些命令已执行、哪些还等用户处理。
