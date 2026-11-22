@@ -2,6 +2,7 @@
 # List my open PRs and issues in other people's repos, who each one waits on, and what
 # else upstream touches the same thing: items that cross-reference mine, and other PRs
 # (open, or merged after mine was opened) that change the same files as my PR.
+# Also list open issues and PRs other people (not bots) opened in my own repos.
 # Read-only. Exit 1 when gh cannot answer, so a partial table is never printed.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -18,7 +19,7 @@ query='query($q: String!) {
     nodes {
       __typename
       ... on PullRequest {
-        number title url createdAt updatedAt isDraft reviewDecision
+        number title url createdAt updatedAt isDraft reviewDecision author { __typename login }
         repository { nameWithOwner owner { login } }
         comments(last: 30) { nodes { createdAt author { __typename login } } }
         reviews(last: 30) { nodes { submittedAt state author { __typename login } } }
@@ -27,7 +28,7 @@ query='query($q: String!) {
         '"$xref"'
       }
       ... on Issue {
-        number title url createdAt updatedAt
+        number title url createdAt updatedAt author { __typename login }
         repository { nameWithOwner owner { login } }
         comments(last: 30) { nodes { createdAt author { __typename login } } }
         '"$xref"'
@@ -46,6 +47,7 @@ peer_query='query($q: String!) {
 fetch() { gh api graphql -f query="$1" -f q="$2" --jq '.data.search.nodes'; }
 prs="$(fetch "$query" "is:open is:pr author:$me -user:$me")" || { echo "status: 查询 PR 失败" >&2; exit 1; }
 issues="$(fetch "$query" "is:open is:issue author:$me -user:$me")" || { echo "status: 查询 issue 失败" >&2; exit 1; }
+incoming="$(fetch "$query" "is:open user:$me -author:$me")" || { echo "status: 查询别人在你仓里提的 issue 和 PR 失败" >&2; exit 1; }
 
 # For each upstream repo where I have an open PR: open PRs, and PRs merged since my oldest open PR there.
 peers="{}"
@@ -57,13 +59,13 @@ while IFS=$'\t' read -r repo since; do
 done < <(jq -r --arg me "$me" 'map(select(.repository.owner.login != $me)) | group_by(.repository.nameWithOwner)[]
   | "\(.[0].repository.nameWithOwner)\t\(map(.createdAt) | min)"' <<<"$prs")
 
-rows="$(jq -n --arg me "$me" --argjson a "$prs" --argjson b "$issues" --argjson p "$peers" \
-  '{me: $me, items: ($a + $b), peers: $p}' | jq -f "$here/lib/status.jq")"
+rows="$(jq -n --arg me "$me" --argjson a "$prs" --argjson b "$issues" --argjson c "$incoming" --argjson p "$peers" \
+  '{me: $me, items: ($a + $b + $c), peers: $p}' | jq -f "$here/lib/status.jq")"
 
 if [[ "${1:-}" == "--json" ]]; then echo "$rows"; exit 0; fi
 
 count="$(jq length <<<"$rows")"
-echo "账号 $me 在别人仓库里未结的 PR 和 issue：$count 条（等你的排在前面）"
+echo "账号 $me 的未结项：你在别人仓里提的，加上别人在你仓里提的，共 $count 条（等你的排在前面）"
 echo
 echo "| 在等谁 | 类型 | 仓库 | 标题 | CI | 依据 | 相关 | 更新 |"
 echo "| --- | --- | --- | --- | --- | --- | --- | --- |"

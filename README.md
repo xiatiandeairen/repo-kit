@@ -1,6 +1,6 @@
 # repo-kit
 
-个人用的 Claude Code skill，只由 `/repo-kit` 启动：处理 GitHub 上代码之外的文字和流程——给上游提 issue、PR 或回复评审（只给预览，说"发"才发），查我在上游的未结项和相关进展，按 agent-quay 的水准体检和补齐自己公开仓的门面。
+个人用的 Claude Code skill，只由 `/repo-kit` 启动：处理 GitHub 上代码之外的文字和流程——给上游提 issue、PR 或回复评审（只给预览，说"发"才发），查我在上游的未结项、相关进展和别人在我仓里提的条目，按 agent-quay 的水准体检和补齐自己公开仓的门面，给自己的仓写 Release 说明，盘点名下的仓和 fork 并给出保留、归档、删除的建议。
 
 - 安装：`ln -s ~/Workspace/self/repo-kit ~/.claude/skills/repo-kit`。
 - 依赖：`gh`（已登录）、`jq`；`gitleaks` 可选，装了会在发出前自查时扫凭证。

@@ -1,7 +1,8 @@
 # Input: {"me": "<login>", "items": [<PullRequest or Issue node from GraphQL search>],
 #         "peers": {"<owner/repo>": [<other PullRequest nodes with files>]}}
-# Output: one row object per open item in other people's repos, with who it waits on and
-# what else upstream touches the same thing.
+# Output: one row object per open item, with who it waits on and what else upstream touches
+# the same thing. Items: mine in other people's repos, and ones other people (not bots)
+# opened in my repos ("incoming").
 
 def is_bot: (.author.__typename // "") == "Bot" or ((.author.login // "") | endswith("[bot]"));
 
@@ -14,9 +15,10 @@ def last_human:
     ((.reviews.nodes // [])[] | select(.submittedAt != null) | {who: .author.login, at: .submittedAt, bot: is_bot, state}) ]
   | map(select(.bot | not)) | sort_by(.at) | last;
 
-def waiting($me):
+# An incoming item with no human reply yet waits on me: the author is waiting for an answer.
+def waiting($me; $incoming):
   (last_human) as $l
-  | if $l == null then {on: "对方", why: "还没有人回复"}
+  | if $l == null then (if $incoming then {on: "你", why: "别人提的，你还没回复"} else {on: "对方", why: "还没有人回复"} end)
     elif $l.who == $me then {on: "对方", why: "最后一条人工回复是你"}
     elif $l.state == "CHANGES_REQUESTED" then {on: "你", why: "\($l.who) 要求修改，你还没回复"}
     else {on: "你", why: "最后一条人工回复来自 \($l.who)"} end;
@@ -60,9 +62,11 @@ def overlaps($peers):
 .me as $me
 | (.peers // {}) as $peers
 | .items
-| map(select(.repository.owner.login != $me))
-| map({
-    kind: (if .__typename == "PullRequest" then "PR" else "issue" end),
+| map(. + {incoming: (.repository.owner.login == $me and (.author.login // $me) != $me)})
+| map(select(.repository.owner.login != $me or (.incoming and (is_bot | not))))
+| map(.incoming as $in | {
+    kind: ((if .__typename == "PullRequest" then "PR" else "issue" end) + (if $in then "（别人提的）" else "" end)),
+    incoming: $in,
     repo: .repository.nameWithOwner,
     number,
     title,
@@ -70,7 +74,7 @@ def overlaps($peers):
     draft: (.isDraft // false),
     ci: ci,
     updated: .updatedAt[0:10],
-    waiting: waiting($me),
+    waiting: waiting($me; $in),
     related: ((xrefs($me) + overlaps($peers)) as $a
       | [ range($a | length) as $i | $a[$i] | .url as $u | select([ $a[0:$i][].url ] | index($u) | not) ])
   })

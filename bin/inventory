@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Inventory of every repo I own (public and private, originals and forks), with the facts
+# needed to decide keep / archive / make private / delete. Read-only: it never changes a repo.
+# For a fork it finds my own work in it: open PRs from it, and branches whose tip commit is
+# mine that are neither merged upstream through a PR nor free of commits upstream lacks.
+# Exit 1 when gh cannot answer, so a partial table is never printed.
+set -euo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+
+me="$(gh api user -q .login)" || { echo "inventory: gh 无法取得当前账号（未登录或令牌无效）" >&2; exit 1; }
+
+# 1. Every repo I own, paginated.
+repo_query='query($login: String!, $after: String) {
+  user(login: $login) {
+    repositories(first: 50, after: $after, ownerAffiliations: OWNER) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        name visibility isFork isArchived createdAt pushedAt stargazerCount forkCount description
+        releases { totalCount }
+        defaultBranchRef { name }
+        parent { nameWithOwner defaultBranchRef { name } }
+      }
+    }
+  }
+}'
+repos="[]" after=""
+while :; do
+  args=(-f query="$repo_query" -f login="$me"); [[ -n "$after" ]] && args+=(-f after="$after")
+  page="$(gh api graphql "${args[@]}" --jq '.data.user.repositories')" || { echo "inventory: 查询仓库列表失败" >&2; exit 1; }
+  repos="$(jq --argjson p "$page" '. + $p.nodes' <<<"$repos")"
+  [[ "$(jq -r '.pageInfo.hasNextPage' <<<"$page")" == "true" ]] || break
+  after="$(jq -r '.pageInfo.endCursor' <<<"$page")"
+done
+
+# 2. My open PRs anywhere, with the repo and branch they come from.
+open_prs="$(gh api graphql -f query='query($q: String!) { search(query: $q, type: ISSUE, first: 100) { nodes { ... on PullRequest {
+  number url headRefName headRepository { nameWithOwner } repository { nameWithOwner } } } } }' \
+  -f q="is:open is:pr author:$me" --jq '[.data.search.nodes[] | {head: .headRepository.nameWithOwner, branch: .headRefName, number, url, base: .repository.nameWithOwner}]')" \
+  || { echo "inventory: 查询我开着的 PR 失败" >&2; exit 1; }
+
+# 3. For every fork: branches whose tip commit is mine, with their PRs. A fork copies all
+#    upstream branches; their tips are other people's, so they are skipped. Every fork is
+#    checked: pushedAt is not a safe filter (kserve's fork got its PR branch 5 s after forking,
+#    and pushedAt still equals the fork time).
+ref_query='query($owner: String!, $name: String!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    refs(refPrefix: "refs/heads/", first: 100, after: $after) {
+      pageInfo { hasNextPage endCursor }
+      nodes { name
+        target { ... on Commit { author { user { login } } } }
+        associatedPullRequests(first: 5, states: [OPEN, MERGED]) { nodes { number state url } } }
+    }
+  }
+}'
+branches="{}"
+while IFS=$'\t' read -r name parent pdefault; do
+  [[ -n "$name" ]] || continue
+  mine="[]" after=""
+  while :; do
+    args=(-f query="$ref_query" -f owner="$me" -f name="$name"); [[ -n "$after" ]] && args+=(-f after="$after")
+    page="$(gh api graphql "${args[@]}" --jq '.data.repository.refs')" || { echo "inventory: 读取 $name 的分支失败" >&2; exit 1; }
+    mine="$(jq --argjson p "$page" --arg me "$me" '. + [ $p.nodes[] | select(.target.author.user.login == $me)
+      | {name, prs: [ .associatedPullRequests.nodes[] ], ahead: null} ]' <<<"$mine")"
+    [[ "$(jq -r '.pageInfo.hasNextPage' <<<"$page")" == "true" ]] || break
+    after="$(jq -r '.pageInfo.endCursor' <<<"$page")"
+  done
+  # Branches with no open or merged PR: count commits upstream does not have.
+  while IFS= read -r b; do
+    [[ -n "$b" ]] || continue
+    ahead="$(gh api "repos/$parent/compare/$pdefault...$me:$b" -q .ahead_by 2>/dev/null)" || ahead="null"
+    mine="$(jq --arg b "$b" --argjson a "${ahead:-null}" 'map(if .name == $b then .ahead = $a else . end)' <<<"$mine")"
+  done < <(jq -r '.[] | select(.prs | length == 0) | .name' <<<"$mine")
+  branches="$(jq --arg n "$name" --argjson m "$mine" '. + {($n): $m}' <<<"$branches")"
+done < <(jq -r '.[] | select(.isFork and .parent != null)
+  | "\(.name)\t\(.parent.nameWithOwner)\t\(.parent.defaultBranchRef.name // "main")"' <<<"$repos")
+
+rows="$(jq -n --arg me "$me" --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --argjson r "$repos" --argjson o "$open_prs" --argjson b "$branches" \
+  '{me: $me, now: $now, repos: $r, open_prs: $o, branches: $b}' | jq -f "$here/lib/inventory.jq")"
+
+if [[ "${1:-}" == "--json" ]]; then echo "$rows"; exit 0; fi
+
+echo "账号 $me 名下的仓：$(jq length <<<"$rows") 个。只读，未改动任何仓。"
+echo
+echo "## 原创仓（一年没推送的排在前面）"
+echo
+echo "| 仓库 | 可见性 | 已归档 | 最近推送 | star | fork | Release | 简介 |"
+echo "| --- | --- | --- | --- | --- | --- | --- | --- |"
+jq -r '.[] | select(.fork | not) | "| \(.repo) | \(.visibility) | \(if .archived then "是" else "—" end) | \(.pushed)\(if .inactive then "（超过一年）" else "" end) | \(.stars) | \(.forks) | \(.releases) | \(.description // "—" | gsub("\\|"; "\\\\|")) |"' <<<"$rows"
+echo
+echo "## fork（没有你自己东西的排在前面）"
+echo
+echo "| 仓库 | 上游 | 你自己的东西 | 可删 |"
+echo "| --- | --- | --- | --- |"
+jq -r '.[] | select(.fork) | "| \(.repo) | \(.parent) | \(if (.mine | length) == 0 then "—" else (.mine | join("；")) end) | \(if .deletable then "是" else "否" end) |"' <<<"$rows"

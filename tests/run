@@ -14,6 +14,10 @@ check "A5.1 changes requested unanswered, then a bot -> waits on you" "$(on 5)" 
 check "A5.2 maintainer's comment is the last human one -> waits on you" "$(on 2)" "你"
 check "A5.2 my comment is the last human one, then a bot -> waits on them" "$(on 3)" "对方"
 check "A5.3 PRs in my own repos are left out" "$(jq '[.[] | select(.number == 4)] | length' <<<"$s")" "0"
+check "A13.1 someone's issue in my repo with no reply -> waits on you" "$(on 7)" "你"
+check "A13.2 someone's PR in my repo, I replied last -> waits on them" "$(on 8)" "对方"
+check "A13.2 incoming items are marked as opened by someone else" "$(jq -r '[.[] | select(.incoming) | .number] | join(",")' <<<"$s")" "7,8"
+check "A13.3 bot PRs in my repos are left out" "$(jq '[.[] | select(.number == 9)] | length' <<<"$s")" "0"
 rel() { jq -r --argjson n "$1" '.[] | select(.number == $n) | .related | map(.ref) | join(",")' <<<"$s"; }
 check "A10.1 others' cross-references listed, mine and empty events left out; merged-before and hub-only PRs left out; most shared files first" "$(rel 6)" "#100,else/repo#101,#201,#200"
 check "A10.2 items without timeline or files have no related" "$(rel 1)" ""
@@ -24,6 +28,16 @@ check "A7.1 null fields in the community profile count as missing" "$(miss bare)
 check "A7.2 markdown image counts as a demo" "$(miss md-image)" ""
 check "A7.2 <img> tag counts as a demo" "$(miss html-img)" ""
 check "A7.2 video link counts as a demo" "$(miss video)" ""
+
+i="$(jq -c -f "$here/lib/inventory.jq" "$here/tests/fixtures/inventory.json")"
+del() { jq -r --arg r "$1" '.[] | select(.repo == $r) | .deletable' <<<"$i"; }
+check "A15.1 fork with my open PR is kept" "$(del f-open)" "false"
+check "A15.2 fork with a branch upstream lacks, no PR, is kept" "$(del f-unique)" "false"
+check "A15.2 only the branch with commits upstream lacks is listed" "$(jq -r '.[] | select(.repo == "f-unique") | .mine | length' <<<"$i")" "1"
+check "A15.3 fork whose only branch was merged through a PR can be deleted" "$(del f-merged)" "true"
+check "A15.4 fork never pushed to can be deleted" "$(del f-untouched)" "true"
+check "A15.5 branch that could not be compared counts as unique work" "$(del f-unknown)" "false"
+check "A15.6 original not pushed for over a year is marked inactive" "$(jq -r '[.[] | select(.inactive) | .repo] | join(",")' <<<"$i")" "old"
 
 # Every rule in style.md (a bullet outside 出处 and 适用顺序) names its source.
 unsourced="$(awk '/^## 出处/{f=0} /^## /{f=($0!~/适用顺序/)} f && /^- / && !/\[[A-Z]+\]/' "$here/style.md")"

@@ -66,6 +66,7 @@ repo-kit 写 issue、PR 描述、评审回复、提交信息、README、Release 
 - 写给人看，不是提交记录的转储；只写用户感受得到的变化，内部重构不写。[KC]
 - 按 Added、Changed、Deprecated、Removed、Fixed、Security 分组；最新版本在前，每个版本写日期。[KC]
 - CHANGELOG 顶部保留 Unreleased 一节，平时把变化记在这里。[KC]
+- 有 CHANGELOG 时，Release 说明的正文和 CHANGELOG 里这一版的那节写一样的内容，不两处各写一套。[KC]
 
 ## 社区文件
 

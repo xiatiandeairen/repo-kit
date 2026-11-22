@@ -19,3 +19,17 @@
 | A9 | 通过 | `claude -p` 新会话：调用 Skill `repo-kit`，随后执行 `~/.claude/skills/repo-kit/bin/status`，输出与 A5 一致 |
 
 未覆盖：A1–A4 的发送命令没有执行（对外动作）；`~/.config/demo-reel/private.txt` 不存在，私有模式检查只验证了「缺文件时跳过并提示」这一分支。
+
+## 2026-11-22 第二、三批
+
+新增别人提的条目（`bin/status`）、发版流程、盘点（`bin/inventory`）。账号 xiatiandeairen。
+
+| # | 结果 | 证据 |
+| --- | --- | --- |
+| A13 | 通过 | `tests/run` 的 A13.1–A13.3；把"没人回复算等你"、机器人过滤、自有仓过滤分别改坏时对应测试失败。真实账号：`user:xiatiandeairen -author:xiatiandeairen` 搜到 8 条，全是 dependabot 在 xiatiandeairen.github.io 的 PR，表里 0 条，6 条上游未结项不变 |
+| A14 | 通过 | agent-quay：v0.6.0 之后 9 个提交，只有 a5dce0b 有用户可见变化（删了 `scripts/stop-hook.sh`），草稿只写这一条 Removed；`scripts/release.sh --notes <草稿>` 预览为 0.6.0 → 0.6.1（无 BREAKING CHANGE），预览后工作区无改动；仓库自带的自动说明只取 feat/fix/perf，这一版会是空的 |
+| A15 | 通过 | 168 行，等于公开 112 + 私有 56；fork 88 个，可删 83 个，保留 5 个：agent-device（开着的 #4699，另两个未合分支）、swift-build（开着的 #1995）、kserve（PR #5775 已关闭，分支有 1 个上游没有的提交）、agent-desktop、shallow-backup；原创 80 个，一年没推送 4 个；用时约 1 分 50 秒。`tests/run` 的 A15.1–A15.6，把开着的 PR、独有提交、无法比较、已合并排除分别改坏时对应测试失败 |
+| A15.x | 已修 | 首版用"创建后是否推送过"跳过 fork，会把 kserve 误判为可删（它的分支在创建后 5 秒内推送，pushedAt 等于创建时间）；已改为每个 fork 都查 |
+| A16 | 未运行 | 删除、归档、改可见性是对外动作；只核对了 `gh repo archive/edit/delete` 的参数和 `--help` 里写的后果 |
+
+未覆盖：提交邮箱未绑定 GitHub 账号的分支认不出（已写进 SKILL.md 的已知局限）；第一批改版后待重跑的 A1–A4、A4.1、A9、A10–A12 仍未重跑。

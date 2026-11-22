@@ -1,0 +1,213 @@
+{
+  "me": "me",
+  "now": "2026-11-22T00:00:00Z",
+  "repos": [
+    {
+      "name": "active",
+      "visibility": "PUBLIC",
+      "isFork": false,
+      "isArchived": false,
+      "createdAt": "2025-01-01T00:00:00Z",
+      "pushedAt": "2026-11-01T00:00:00Z",
+      "stargazerCount": 0,
+      "forkCount": 0,
+      "description": null,
+      "releases": {
+        "totalCount": 0
+      },
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "parent": null
+    },
+    {
+      "name": "old",
+      "visibility": "PUBLIC",
+      "isFork": false,
+      "isArchived": false,
+      "createdAt": "2025-01-01T00:00:00Z",
+      "pushedAt": "2025-06-01T00:00:00Z",
+      "stargazerCount": 0,
+      "forkCount": 0,
+      "description": null,
+      "releases": {
+        "totalCount": 0
+      },
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "parent": null
+    },
+    {
+      "name": "f-open",
+      "visibility": "PUBLIC",
+      "isFork": true,
+      "isArchived": false,
+      "createdAt": "2025-01-01T00:00:00Z",
+      "pushedAt": "2026-11-01T00:00:00Z",
+      "stargazerCount": 0,
+      "forkCount": 0,
+      "description": null,
+      "releases": {
+        "totalCount": 0
+      },
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "parent": {
+        "nameWithOwner": "up/a",
+        "defaultBranchRef": {
+          "name": "main"
+        }
+      }
+    },
+    {
+      "name": "f-unique",
+      "visibility": "PUBLIC",
+      "isFork": true,
+      "isArchived": false,
+      "createdAt": "2025-01-01T00:00:00Z",
+      "pushedAt": "2026-11-01T00:00:00Z",
+      "stargazerCount": 0,
+      "forkCount": 0,
+      "description": null,
+      "releases": {
+        "totalCount": 0
+      },
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "parent": {
+        "nameWithOwner": "up/b",
+        "defaultBranchRef": {
+          "name": "main"
+        }
+      }
+    },
+    {
+      "name": "f-merged",
+      "visibility": "PUBLIC",
+      "isFork": true,
+      "isArchived": false,
+      "createdAt": "2025-01-01T00:00:00Z",
+      "pushedAt": "2026-11-01T00:00:00Z",
+      "stargazerCount": 0,
+      "forkCount": 0,
+      "description": null,
+      "releases": {
+        "totalCount": 0
+      },
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "parent": {
+        "nameWithOwner": "up/c",
+        "defaultBranchRef": {
+          "name": "main"
+        }
+      }
+    },
+    {
+      "name": "f-untouched",
+      "visibility": "PUBLIC",
+      "isFork": true,
+      "isArchived": false,
+      "createdAt": "2025-01-01T00:00:00Z",
+      "pushedAt": "2026-11-01T00:00:00Z",
+      "stargazerCount": 0,
+      "forkCount": 0,
+      "description": null,
+      "releases": {
+        "totalCount": 0
+      },
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "parent": {
+        "nameWithOwner": "up/d",
+        "defaultBranchRef": {
+          "name": "main"
+        }
+      }
+    },
+    {
+      "name": "f-unknown",
+      "visibility": "PUBLIC",
+      "isFork": true,
+      "isArchived": false,
+      "createdAt": "2025-01-01T00:00:00Z",
+      "pushedAt": "2026-11-01T00:00:00Z",
+      "stargazerCount": 0,
+      "forkCount": 0,
+      "description": null,
+      "releases": {
+        "totalCount": 0
+      },
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "parent": {
+        "nameWithOwner": "up/e",
+        "defaultBranchRef": {
+          "name": "main"
+        }
+      }
+    }
+  ],
+  "open_prs": [
+    {
+      "head": "me/f-open",
+      "branch": "fix",
+      "number": 7,
+      "url": "u7",
+      "base": "up/a"
+    }
+  ],
+  "branches": {
+    "f-open": [
+      {
+        "name": "fix",
+        "prs": [
+          {
+            "number": 7,
+            "state": "OPEN",
+            "url": "u7"
+          }
+        ],
+        "ahead": null
+      }
+    ],
+    "f-unique": [
+      {
+        "name": "wip",
+        "prs": [],
+        "ahead": 3
+      },
+      {
+        "name": "same",
+        "prs": [],
+        "ahead": 0
+      }
+    ],
+    "f-merged": [
+      {
+        "name": "done",
+        "prs": [
+          {
+            "number": 9,
+            "state": "MERGED",
+            "url": "u9"
+          }
+        ],
+        "ahead": null
+      }
+    ],
+    "f-unknown": [
+      {
+        "name": "gone",
+        "prs": [],
+        "ahead": null
+      }
+    ]
+  }
+}

@@ -169,6 +169,10 @@
    },
    "commits": {
     "nodes": []
+   },
+   "author": {
+    "__typename": "User",
+    "login": "me"
    }
   },
   {
@@ -305,6 +309,114 @@
       }
      },
      {}
+    ]
+   }
+  },
+  {
+   "__typename": "Issue",
+   "number": 7,
+   "title": "A13.1 someone's issue in my repo, no reply",
+   "url": "u7",
+   "createdAt": "2026-11-01T00:00:00Z",
+   "updatedAt": "2026-11-02T00:00:00Z",
+   "author": {
+    "__typename": "User",
+    "login": "visitor"
+   },
+   "repository": {
+    "nameWithOwner": "me/own",
+    "owner": {
+     "login": "me"
+    }
+   },
+   "comments": {
+    "nodes": []
+   }
+  },
+  {
+   "__typename": "PullRequest",
+   "number": 8,
+   "title": "A13.2 someone's PR in my repo, I replied last",
+   "url": "u8",
+   "createdAt": "2026-11-01T00:00:00Z",
+   "updatedAt": "2026-11-03T00:00:00Z",
+   "author": {
+    "__typename": "User",
+    "login": "visitor"
+   },
+   "repository": {
+    "nameWithOwner": "me/own",
+    "owner": {
+     "login": "me"
+    }
+   },
+   "comments": {
+    "nodes": [
+     {
+      "createdAt": "2026-11-02T00:00:00Z",
+      "author": {
+       "__typename": "User",
+       "login": "visitor"
+      }
+     },
+     {
+      "createdAt": "2026-11-03T00:00:00Z",
+      "author": {
+       "__typename": "User",
+       "login": "me"
+      }
+     }
+    ]
+   },
+   "isDraft": false,
+   "reviewDecision": null,
+   "reviews": {
+    "nodes": []
+   },
+   "commits": {
+    "nodes": []
+   },
+   "files": {
+    "nodes": [
+     {
+      "path": "a.txt"
+     }
+    ]
+   }
+  },
+  {
+   "__typename": "PullRequest",
+   "number": 9,
+   "title": "A13.3 bot PR in my repo",
+   "url": "u9",
+   "createdAt": "2026-11-01T00:00:00Z",
+   "updatedAt": "2026-11-04T00:00:00Z",
+   "author": {
+    "__typename": "Bot",
+    "login": "dependabot"
+   },
+   "repository": {
+    "nameWithOwner": "me/own",
+    "owner": {
+     "login": "me"
+    }
+   },
+   "comments": {
+    "nodes": []
+   },
+   "isDraft": false,
+   "reviewDecision": null,
+   "reviews": {
+    "nodes": []
+   },
+   "commits": {
+    "nodes": []
+   },
+   "files": {
+    "nodes": [
+     {
+      "path": "a.txt"
+     }
     ]
    }
   }
