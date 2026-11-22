@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Storefront check for my public, original, non-archived repos. Read-only.
+# Exit 1 when gh cannot answer, so a partial table is never printed.
+set -euo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+
+me="$(gh api user -q .login)" || { echo "audit: gh 无法取得当前账号（未登录或令牌无效）" >&2; exit 1; }
+
+query='query($login: String!) {
+  user(login: $login) {
+    repositories(first: 100, privacy: PUBLIC, isFork: false, ownerAffiliations: OWNER) {
+      nodes {
+        name isArchived description homepageUrl usesCustomOpenGraphImage
+        repositoryTopics(first: 1) { nodes { topic { name } } }
+        zh: object(expression: "HEAD:README.zh-CN.md") { ... on Blob { id } }
+        readme: object(expression: "HEAD:README.md") { ... on Blob { text } }
+      }
+    }
+  }
+}'
+repos="$(gh api graphql -f query="$query" -f login="$me" --jq '[.data.user.repositories.nodes[] | select(.isArchived | not)]')" \
+  || { echo "audit: 查询仓库列表失败" >&2; exit 1; }
+
+input="[]"
+while IFS= read -r name; do
+  profile="$(gh api "repos/$me/$name/community/profile")" || { echo "audit: 读取 $name 的社区健康度失败" >&2; exit 1; }
+  gql="$(jq --arg n "$name" '.[] | select(.name == $n)' <<<"$repos")"
+  input="$(jq --arg n "$name" --argjson g "$gql" --argjson p "$profile" '. + [{repo: $n, gql: $g, profile: $p}]' <<<"$input")"
+done < <(jq -r '.[].name' <<<"$repos")
+
+rows="$(jq -f "$here/lib/audit.jq" <<<"$input")"
+if [[ "${1:-}" == "--json" ]]; then echo "$rows"; exit 0; fi
+
+echo "账号 $me 的公开原创仓（未归档）：$(jq length <<<"$rows") 个，缺项多的排在前面"
+echo
+echo "| 仓库 | 健康度 | 缺 |"
+echo "| --- | --- | --- |"
+jq -r '.[] | "| \(.repo) | \(.health // "—")% | \(if (.missing | length) == 0 then "—" else (.missing | join("、")) end) |"' <<<"$rows"

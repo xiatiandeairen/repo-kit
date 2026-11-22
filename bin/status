@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# List my open PRs and issues in other people's repos, and who each one waits on.
+# Read-only. Exit 1 when gh cannot answer, so a partial table is never printed.
+set -euo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+
+me="$(gh api user -q .login)" || { echo "status: gh 无法取得当前账号（未登录或令牌无效）" >&2; exit 1; }
+
+query='query($q: String!) {
+  search(query: $q, type: ISSUE, first: 100) {
+    nodes {
+      __typename
+      ... on PullRequest {
+        number title url updatedAt isDraft reviewDecision
+        repository { nameWithOwner owner { login } }
+        comments(last: 30) { nodes { createdAt author { __typename login } } }
+        reviews(last: 30) { nodes { submittedAt state author { __typename login } } }
+        commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+      }
+      ... on Issue {
+        number title url updatedAt
+        repository { nameWithOwner owner { login } }
+        comments(last: 30) { nodes { createdAt author { __typename login } } }
+      }
+    }
+  }
+}'
+
+fetch() { gh api graphql -f query="$query" -f q="$1" --jq '.data.search.nodes'; }
+prs="$(fetch "is:open is:pr author:$me -user:$me")" || { echo "status: 查询 PR 失败" >&2; exit 1; }
+issues="$(fetch "is:open is:issue author:$me -user:$me")" || { echo "status: 查询 issue 失败" >&2; exit 1; }
+
+rows="$(jq -n --arg me "$me" --argjson a "$prs" --argjson b "$issues" '{me: $me, items: ($a + $b)}' | jq -f "$here/lib/status.jq")"
+
+if [[ "${1:-}" == "--json" ]]; then echo "$rows"; exit 0; fi
+
+count="$(jq length <<<"$rows")"
+echo "账号 $me 在别人仓库里未结的 PR 和 issue：$count 条（等你的排在前面）"
+echo
+echo "| 在等谁 | 类型 | 仓库 | 标题 | CI | 依据 | 更新 |"
+echo "| --- | --- | --- | --- | --- | --- | --- |"
+jq -r '.[] | "| \(.waiting.on) | \(.kind)\(if .draft then "（草稿）" else "" end) | \(.repo) | [\(.title | gsub("\\|"; "\\\\|"))](\(.url)) | \(.ci // "—") | \(.waiting.why) | \(.updated) |"' <<<"$rows"

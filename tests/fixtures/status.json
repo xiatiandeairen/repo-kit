@@ -1,0 +1,224 @@
+{
+ "me": "me",
+ "items": [
+  {
+   "__typename": "PullRequest",
+   "number": 1,
+   "title": "A5.1 changes requested, I replied after it",
+   "url": "u1",
+   "updatedAt": "2026-11-01T00:00:00Z",
+   "isDraft": false,
+   "reviewDecision": "CHANGES_REQUESTED",
+   "repository": {
+    "nameWithOwner": "up/a",
+    "owner": {
+     "login": "up"
+    }
+   },
+   "comments": {
+    "nodes": [
+     {
+      "createdAt": "2026-11-02T00:00:00Z",
+      "author": {
+       "__typename": "User",
+       "login": "me"
+      }
+     },
+     {
+      "createdAt": "2026-11-03T00:00:00Z",
+      "author": {
+       "__typename": "Bot",
+       "login": "cla-bot"
+      }
+     }
+    ]
+   },
+   "reviews": {
+    "nodes": [
+     {
+      "submittedAt": "2026-11-01T00:00:00Z",
+      "state": "CHANGES_REQUESTED",
+      "author": {
+       "__typename": "User",
+       "login": "maint"
+      }
+     }
+    ]
+   },
+   "commits": {
+    "nodes": [
+     {
+      "commit": {
+       "statusCheckRollup": {
+        "state": "SUCCESS"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "__typename": "PullRequest",
+   "number": 2,
+   "title": "A5.2 maintainer spoke last",
+   "url": "u2",
+   "updatedAt": "2026-11-03T00:00:00Z",
+   "isDraft": false,
+   "reviewDecision": "REVIEW_REQUIRED",
+   "repository": {
+    "nameWithOwner": "up/b",
+    "owner": {
+     "login": "up"
+    }
+   },
+   "comments": {
+    "nodes": [
+     {
+      "createdAt": "2026-11-01T00:00:00Z",
+      "author": {
+       "__typename": "User",
+       "login": "me"
+      }
+     },
+     {
+      "createdAt": "2026-11-02T00:00:00Z",
+      "author": {
+       "__typename": "User",
+       "login": "maint"
+      }
+     },
+     {
+      "createdAt": "2026-11-03T00:00:00Z",
+      "author": {
+       "__typename": "User",
+       "login": "github-actions[bot]"
+      }
+     }
+    ]
+   },
+   "reviews": {
+    "nodes": []
+   },
+   "commits": {
+    "nodes": [
+     {
+      "commit": {
+       "statusCheckRollup": null
+      }
+     }
+    ]
+   }
+  },
+  {
+   "__typename": "Issue",
+   "number": 3,
+   "title": "A5.2 I spoke last",
+   "url": "u3",
+   "updatedAt": "2026-11-04T00:00:00Z",
+   "repository": {
+    "nameWithOwner": "up/c",
+    "owner": {
+     "login": "up"
+    }
+   },
+   "comments": {
+    "nodes": [
+     {
+      "createdAt": "2026-11-01T00:00:00Z",
+      "author": {
+       "__typename": "User",
+       "login": "maint"
+      }
+     },
+     {
+      "createdAt": "2026-11-02T00:00:00Z",
+      "author": {
+       "__typename": "User",
+       "login": "me"
+      }
+     },
+     {
+      "createdAt": "2026-11-03T00:00:00Z",
+      "author": {
+       "__typename": "User",
+       "login": "ci[bot]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "__typename": "PullRequest",
+   "number": 4,
+   "title": "A5.3 my own repo",
+   "url": "u4",
+   "updatedAt": "2026-11-05T00:00:00Z",
+   "isDraft": false,
+   "reviewDecision": null,
+   "repository": {
+    "nameWithOwner": "me/mine",
+    "owner": {
+     "login": "me"
+    }
+   },
+   "comments": {
+    "nodes": []
+   },
+   "reviews": {
+    "nodes": []
+   },
+   "commits": {
+    "nodes": []
+   }
+  },
+  {
+   "__typename": "PullRequest",
+   "number": 5,
+   "title": "A5.1 changes requested unanswered, bot after",
+   "url": "u1",
+   "updatedAt": "2026-11-01T00:00:00Z",
+   "isDraft": false,
+   "reviewDecision": "CHANGES_REQUESTED",
+   "repository": {
+    "nameWithOwner": "up/a",
+    "owner": {
+     "login": "up"
+    }
+   },
+   "comments": {
+    "nodes": [
+     {
+      "createdAt": "2026-11-03T00:00:00Z",
+      "author": {
+       "__typename": "Bot",
+       "login": "cla-bot"
+      }
+     }
+    ]
+   },
+   "reviews": {
+    "nodes": [
+     {
+      "submittedAt": "2026-11-01T00:00:00Z",
+      "state": "CHANGES_REQUESTED",
+      "author": {
+       "__typename": "User",
+       "login": "maint"
+      }
+     }
+    ]
+   },
+   "commits": {
+    "nodes": [
+     {
+      "commit": {
+       "statusCheckRollup": {
+        "state": "SUCCESS"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

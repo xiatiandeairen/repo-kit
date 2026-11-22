@@ -1,0 +1,14 @@
+[
+  {"repo": "bare",
+   "gql": {"description": null, "homepageUrl": null, "usesCustomOpenGraphImage": false, "repositoryTopics": {"nodes": []}, "zh": null, "readme": null},
+   "profile": {"health_percentage": 0, "files": {"readme": null, "license": null, "contributing": null, "issue_template": null, "pull_request_template": null, "code_of_conduct": null}}},
+  {"repo": "md-image",
+   "gql": {"description": "d", "homepageUrl": "h", "usesCustomOpenGraphImage": true, "repositoryTopics": {"nodes": [{"topic": {"name": "t"}}]}, "zh": {"id": "x"}, "readme": {"text": "# x\n\n![demo](docs/demo.png)\n"}},
+   "profile": {"health_percentage": 100, "files": {"readme": {}, "license": {}, "contributing": {}, "issue_template": {}, "pull_request_template": {}, "code_of_conduct": {}}}},
+  {"repo": "html-img",
+   "gql": {"description": "d", "homepageUrl": "h", "usesCustomOpenGraphImage": true, "repositoryTopics": {"nodes": [{"topic": {"name": "t"}}]}, "zh": {"id": "x"}, "readme": {"text": "<p align=\"center\"><img src=\"logo.svg\" width=\"200\"></p>"}},
+   "profile": {"health_percentage": 100, "files": {"readme": {}, "license": {}, "contributing": {}, "issue_template": {}, "pull_request_template": {}, "code_of_conduct": {}}}},
+  {"repo": "video",
+   "gql": {"description": "d", "homepageUrl": "h", "usesCustomOpenGraphImage": true, "repositoryTopics": {"nodes": [{"topic": {"name": "t"}}]}, "zh": {"id": "x"}, "readme": {"text": "https://github.com/user-attachments/assets/0f1e2d3c-demo"}},
+   "profile": {"health_percentage": 100, "files": {"readme": {}, "license": {}, "contributing": {}, "issue_template": {}, "pull_request_template": {}, "code_of_conduct": {}}}}
+]

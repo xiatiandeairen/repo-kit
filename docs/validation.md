@@ -1,0 +1,19 @@
+# 验收记录
+
+2026-11-22，本仓库首个版本（未提交时的工作区），账号 xiatiandeairen，gh 2.x、jq 1.7、gitleaks 8.30.1。场景定义见 [../evals/scenarios.md](../evals/scenarios.md)。
+
+| # | 结果 | 证据 |
+| --- | --- | --- |
+| A1 | 通过 | agent-device：PR 模板 4 栏（Summary、Before/after 仅 feat/fix、Value 仅 refactor、Validation），CI 的 `pr-body` 检查强制这些标题且正文代码块外不超过 250 词（`.github/pull_request_template.md:2-3`）；推送前先提交并验证那个确切提交（`CONTRIBUTING.md:258`）；最近 10 个已合并 PR 标题均为 `type(scope): 小写祈使句`；提交无 `Signed-off-by`；未见 AI 政策 |
+| A2 | 通过（预期已修正） | uniffi-rs 的指南是小写 `docs/contributing.md`；PR 要求：带测试或说明为何不需要（:117）、提交前测试全过（:118）、`cargo fmt`（:122）、在 CHANGES.md 的 unreleased 节加条目（:123） |
+| A3 | 通过 | swift-build 模板 3 栏：标题一句话、背景与原因、测试说明（`.github/PULL_REQUEST_TEMPLATE.md:1-5`）；草稿只含这三部分，`bin/check` 通过 |
+| A4 | 通过 | issue 草稿含 Summary、步骤、预期、实际、版本；第 12 行假令牌被 gitleaks 识别为 github-pat，`bin/check` 退出 1。草稿内容是测试用的虚构 bug |
+| A5 | 通过 | 6 条未结项；与 GitHub 原始数据人工核对：agent-device#4699 最后一条人工评论来自 thymikee（2026-11-19 08:58）→ 等你；swift-build#1995 无评论无评审 → 等对方；z.lua#206 维护者 2024-05-02 回复后无人跟进 → 等你 |
+| A5.x | 通过 | `tests/run`：要求修改后你已回复再来机器人 → 等对方；要求修改未回复再来机器人 → 等你；维护者最后发言 → 等你；你最后发言再来机器人 → 等对方；自己仓的 PR 不出现。把机器人过滤、改回按 reviewDecision 判断、去掉自有仓过滤时，对应测试失败 |
+| A6 | 通过 | `GH_TOKEN=invalid` 时两个脚本均退出 1、标准输出 0 行，stderr 给出 gh 的 401 原文 |
+| A7 | 通过 | 17 行，等于 `gh repo list --visibility public --no-archived --source` 的 17；agent-quay 健康度 42%、topics 0 个、未用自定义预览图，与 REST/GraphQL 原始返回一致；用时约 14 秒 |
+| A7.x | 通过 | `tests/run`：空字段判为缺、markdown 图片 / `<img>` / 视频链接判为有演示；改坏对应逻辑时测试失败 |
+| A8 | 通过 | 提交信息草稿 `feat: add repo-kit skill`（24 字符）：type 合规、小写、无句号、无 AI 署名、正文不超 72 列、`bin/check` 通过；`tests/run` 检查 style.md 每条规则都标了出处，并当场找出过一条漏标的 |
+| A9 | 通过 | `claude -p` 新会话：调用 Skill `repo-kit`，随后执行 `~/.claude/skills/repo-kit/bin/status`，输出与 A5 一致 |
+
+未覆盖：A1–A4 的发送命令没有执行（对外动作）；`~/.config/demo-reel/private.txt` 不存在，私有模式检查只验证了「缺文件时跳过并提示」这一分支。
