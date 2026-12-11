@@ -11,6 +11,7 @@ storefront checks for your public repos, release notes and a keep / archive / de
 [![Requires gh](https://img.shields.io/badge/requires-gh%20%2B%20jq-24292f?logo=github)](#install)
 [![Tests](https://img.shields.io/badge/tests-offline-brightgreen)](#contributing)
 [![Skill language](https://img.shields.io/badge/skill%20text-Chinese-red)](SKILL.md)
+[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue)](#license)
 
 English · [简体中文](README.zh-CN.md)
 
@@ -43,6 +44,7 @@ $ bin/audit
 - [Usage](#usage)
 - [What it runs](#what-it-runs)
 - [Contributing](#contributing)
+- [License](#license)
 
 ## Why repo-kit
 
@@ -149,3 +151,7 @@ All network traffic goes to GitHub through your own `gh` login; repo-kit sends n
 
 - Run `tests/run` before sending a change. It is offline: it feeds recorded GitHub responses from `tests/fixtures/` to the jq logic and checks that every rule in `style.md` cites a source.
 - Acceptance scenarios are in [`evals/scenarios.md`](evals/scenarios.md) and the latest results in [`docs/validation.md`](docs/validation.md); after changing `SKILL.md` or `style.md`, rerun the related scenarios.
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.

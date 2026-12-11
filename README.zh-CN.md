@@ -11,6 +11,7 @@
 [![Requires gh](https://img.shields.io/badge/requires-gh%20%2B%20jq-24292f?logo=github)](#安装)
 [![Tests](https://img.shields.io/badge/tests-offline-brightgreen)](#参与开发)
 [![Skill language](https://img.shields.io/badge/skill%20text-Chinese-red)](SKILL.md)
+[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue)](#许可证)
 
 [English](README.md) · 简体中文
 
@@ -43,6 +44,7 @@ $ bin/audit
 - [用法](#用法)
 - [它会运行什么](#它会运行什么)
 - [参与开发](#参与开发)
+- [许可证](#许可证)
 
 ## 为什么需要 repo-kit
 
@@ -147,3 +149,7 @@ $ bin/status
 
 - 提交改动前运行 `tests/run`。它是离线的：把 `tests/fixtures/` 里录好的 GitHub 返回喂给 jq 逻辑，并检查 `style.md` 的每条规则都标了出处。
 - 验收场景在 [`evals/scenarios.md`](evals/scenarios.md)，最近一次结果在 [`docs/validation.md`](docs/validation.md)；改了 `SKILL.md` 或 `style.md` 后，重跑相关场景。
+
+## 许可证
+
+可任选 [Apache License, Version 2.0](LICENSE-APACHE) 或 [MIT license](LICENSE-MIT)。
