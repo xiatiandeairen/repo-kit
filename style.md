@@ -60,6 +60,7 @@ repo-kit 写 issue、PR 描述、评审回复、提交信息、README、Release 
 - FAQ 用 `<details>` 折叠，问题写成读者的原话。[Q]
 - Contributing 写提交前要跑的命令和要读的文档；License 写许可证并链接文件。[Q][S]
 - 中英分文件：`README.md` 英文、`README.zh-CN.md` 中文，结构一一对应，两份顶部互相链接。[U]
+- README 用到的素材（logo、演示 GIF、截图）都放仓库根的 `assets/`，README 用相对路径引用；和 demo-reel 产出 GIF 的位置一致，录完不用挪。[U]
 
 ## Release 说明与 CHANGELOG
 
@@ -85,4 +86,4 @@ repo-kit 写 issue、PR 描述、评审回复、提交信息、README、Release 
 - [Q] agent-quay README（README 范本） — https://github.com/xiatiandeairen/agent-quay/blob/main/README.md
 - [GH] Google Engineering Practices, How to handle reviewer comments — https://google.github.io/eng-practices/review/developer/handling-comments.html
 - [A] repo-kit 对齐卡（M1 演示；上游规矩优先） — https://claude.ai/artifact/KDC2uEjJkz87Vm2Hm4qePe
-- [U] 用户规则：~/dotfiles/agent/rules/authority.md（提交红线）、outcomes.md（语言）；2026-11-22 用户确认的 README 章节取舍、评审回复写法和自有仓沿用已有写法
+- [U] 用户规则：~/dotfiles/agent/rules/authority.md（提交红线）、outcomes.md（语言）；2026-11-22 用户确认的 README 章节取舍、评审回复写法和自有仓沿用已有写法；2026-12-11 用户确认 README 素材统一放 `assets/`
