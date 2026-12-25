@@ -30,7 +30,7 @@ $ bin/audit
 | 仓库 | 健康度 | 缺 |
 | --- | --- | --- |
 | repo-kit | 28% | topics、主页、自定义预览图、中文 README、演示、LICENSE、贡献指南、issue 模板、PR 模板、行为准则 |
-| jot-down | 28% | topics、主页、自定义预览图、演示、LICENSE、贡献指南、issue 模板、PR 模板、行为准则 |
+| knowledge-base | 28% | topics、主页、自定义预览图、演示、LICENSE、贡献指南、issue 模板、PR 模板、行为准则 |
 | agent-quay | 42% | topics、主页、自定义预览图、贡献指南、issue 模板、PR 模板、行为准则 |
 ```
 
